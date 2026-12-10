@@ -219,3 +219,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .DS_Store
+
+# Données générées (lourdes)
+annotation/
+videos/
+kit_emilie*.zip

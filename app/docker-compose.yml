@@ -1,0 +1,90 @@
+# Pile complète : docker compose up -d --build
+#   application  http://localhost:8080        documentation de l'API  http://localhost:8000/docs
+#   MLflow       http://localhost:5001        Grafana  http://localhost:3000 (admin / admin)
+#   Prometheus   http://localhost:9090
+name: wemby
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://wemby:${POSTGRES_PASSWORD:-wemby}@postgres:5432/wemby
+    DATA_DIR: /data
+    MODEL_DIR: /data/models
+    WORKER_IN_PROCESS: "false"
+  volumes:
+    - fichiers:/data
+    - ./data/models:/data/models
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: wemby
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wemby}
+      POSTGRES_DB: wemby
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wemby"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "api.worker"]
+    healthcheck:
+      disable: true
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  mlflow:
+    build: ./deploy/mlflow
+    ports:
+      - "5001:5000"
+    volumes:
+      - mlflow:/mlflow
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.0.0
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  fichiers:
+  mlflow:

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+.env
+data/
+ml/data/
+ml/mlflow.db
+ml/mlruns/

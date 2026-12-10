@@ -1,0 +1,31 @@
+<View>
+  <Header value="$clip ($alertes)"/>
+  <Video name="video" value="$video" framerate="30" timelineHeight="120"/>
+  <TimelineLabels name="phases" toName="video">
+    <Label value="Préparation" background="#9E9E9E"/>
+    <Label value="Montée" background="#1E88E5"/>
+    <Label value="Lâcher" background="#E53935"/>
+    <Label value="Accompagnement" background="#43A047"/>
+  </TimelineLabels>
+  <Header value="Geste"/>
+  <Choices name="geste" toName="video" choice="single" showInline="true" required="true">
+    <Choice value="Tir en suspension"/>
+    <Choice value="Lancer franc"/>
+    <Choice value="Autre geste"/>
+    <Choice value="Inexploitable"/>
+  </Choices>
+  <Header value="Erreurs observées"/>
+  <Choices name="erreurs" toName="video" choice="multiple" showInline="true">
+    <Choice value="Coude écarté"/>
+    <Choice value="Flexion des genoux insuffisante"/>
+    <Choice value="Lâcher trop bas"/>
+    <Choice value="Déséquilibre à la réception"/>
+    <Choice value="Absence d'accompagnement"/>
+  </Choices>
+  <Header value="Résultat du tir"/>
+  <Choices name="resultat" toName="video" choice="single" showInline="true">
+    <Choice value="Réussi"/>
+    <Choice value="Raté"/>
+    <Choice value="Non visible"/>
+  </Choices>
+</View>
